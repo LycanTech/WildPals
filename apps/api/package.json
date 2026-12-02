@@ -24,6 +24,7 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "postinstall": "prisma skills sync || exit 0",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "build": "tsc && cp src/prisma/contract.json dist/prisma/contract.json"
   }
 }
