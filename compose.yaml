@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wildpals
+      POSTGRES_PASSWORD: changeme
+      POSTGRES_DB: wildpals
+    volumes:
+      - kenji-pgdata:/var/lib/postgresql/data
+    ports:
+      # host 5433: the standalone kenji-postgres-local already owns 5432
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wildpals"]
+      interval: 5s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://wildpals:changeme@db:5432/wildpals
+    ports:
+      # host 3001: the Day 6 dev server may still own 3000
+      - "3001:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  kenji-pgdata: {}
