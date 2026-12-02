@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { z } from 'zod';
 import { ANIMALS, type QuizQuestion } from '@wildpals/shared';
+import { db } from './prisma/db';
 
 function buildQuiz(count: number): QuizQuestion[] {
   const shuffled = [...ANIMALS].sort(() => Math.random() - 0.5);
@@ -26,7 +27,15 @@ async function main() {
 
   // Readiness: is the API ready to serve traffic?
   // TODO Day 6: check the database here before returning ready.
-  app.get('/readyz', async () => ({ ready: true }));
+  app.get('/readyz', async (request, reply) => {
+    try {
+      await db.orm.public.Animal.all();
+      return { ready: true };
+    } catch {
+      reply.code(503);
+      return { ready: false };
+    }
+  });
 
   app.get('/v1/animals', async () => ANIMALS);
 

@@ -1,0 +1,33 @@
+// use prisma-8
+
+model Animal {
+  id        String         @id
+  name      String
+  emoji     String
+  sound     String
+  habitat   String
+  facts     Fact[]
+  questions QuizQuestion[]
+  createdAt DateTime       @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Fact {
+  id        Int      @id @default(autoincrement())
+  animal    Animal   @relation(fields: [animalId], references: [id])
+  animalId  String
+  text      Text
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model QuizQuestion {
+  id        Int      @id @default(autoincrement())
+  animal    Animal   @relation(fields: [animalId], references: [id])
+  animalId  String
+  sound     String
+  options   String[]
+  answer    String
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}

@@ -1,0 +1,366 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Animal",
+    "label": "Create table \"Animal\"",
+    "summary": "Creates table \"Animal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Animal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Animal\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Animal\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Animal\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Animal\"",
+        "sql": "CREATE TABLE \"public\".\"Animal\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"emoji\" text NOT NULL,\n  \"habitat\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"sound\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Animal\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Animal\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Animal\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Fact",
+    "label": "Create table \"Fact\"",
+    "summary": "Creates table \"Fact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Fact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Fact\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Fact\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Fact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Fact\"",
+        "sql": "CREATE TABLE \"public\".\"Fact\" (\n  \"animalId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"text\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Fact\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Fact\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Fact\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.QuizQuestion",
+    "label": "Create table \"QuizQuestion\"",
+    "summary": "Creates table \"QuizQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "QuizQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"QuizQuestion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizQuestion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"QuizQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"QuizQuestion\"",
+        "sql": "CREATE TABLE \"public\".\"QuizQuestion\" (\n  \"animalId\" text NOT NULL,\n  \"answer\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"options\" text[] NOT NULL,\n  \"sound\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"QuizQuestion_options_elem_not_null_cd282aaa\" CHECK (array_position(\"options\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"QuizQuestion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"QuizQuestion\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"QuizQuestion\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Fact.Fact_animalId_idx_ffe1386b",
+    "label": "Create index \"Fact_animalId_idx_ffe1386b\" on \"Fact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Fact_animalId_idx_ffe1386b",
+        "table": "Fact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Fact_animalId_idx_ffe1386b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Fact_animalId_idx_ffe1386b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Fact_animalId_idx_ffe1386b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Fact_animalId_idx_ffe1386b\"",
+        "sql": "CREATE INDEX \"Fact_animalId_idx_ffe1386b\" ON \"public\".\"Fact\" (\"animalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Fact_animalId_idx_ffe1386b\" exists on \"Fact\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Fact_animalId_idx_ffe1386b\"",
+          "i",
+          "I",
+          "\"public\".\"Fact\"",
+          "btree",
+          "[\"animalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QuizQuestion.QuizQuestion_animalId_idx_ffe1386b",
+    "label": "Create index \"QuizQuestion_animalId_idx_ffe1386b\" on \"QuizQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "QuizQuestion_animalId_idx_ffe1386b",
+        "table": "QuizQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"QuizQuestion_animalId_idx_ffe1386b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuizQuestion_animalId_idx_ffe1386b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"QuizQuestion_animalId_idx_ffe1386b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"QuizQuestion_animalId_idx_ffe1386b\"",
+        "sql": "CREATE INDEX \"QuizQuestion_animalId_idx_ffe1386b\" ON \"public\".\"QuizQuestion\" (\"animalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"QuizQuestion_animalId_idx_ffe1386b\" exists on \"QuizQuestion\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"QuizQuestion_animalId_idx_ffe1386b\"",
+          "i",
+          "I",
+          "\"public\".\"QuizQuestion\"",
+          "btree",
+          "[\"animalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Fact.Fact_animalId_fkey",
+    "label": "Add foreign key \"Fact_animalId_fkey\" on \"Fact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Fact_animalId_fkey",
+        "table": "Fact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Fact_animalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Fact_animalId_fkey",
+          "public",
+          "\"public\".\"Fact\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Fact_animalId_fkey\" on \"Fact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Fact_animalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Fact\"\nADD CONSTRAINT \"Fact_animalId_fkey\"\nFOREIGN KEY (\"animalId\")\nREFERENCES \"public\".\"Animal\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Fact_animalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Fact_animalId_fkey",
+          "public",
+          "\"public\".\"Fact\"",
+          "f",
+          "[\"animalId\"]",
+          "\"public\".\"Animal\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.QuizQuestion.QuizQuestion_animalId_fkey",
+    "label": "Add foreign key \"QuizQuestion_animalId_fkey\" on \"QuizQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "QuizQuestion_animalId_fkey",
+        "table": "QuizQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"QuizQuestion_animalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuizQuestion_animalId_fkey",
+          "public",
+          "\"public\".\"QuizQuestion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"QuizQuestion_animalId_fkey\" on \"QuizQuestion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"QuizQuestion_animalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"QuizQuestion\"\nADD CONSTRAINT \"QuizQuestion_animalId_fkey\"\nFOREIGN KEY (\"animalId\")\nREFERENCES \"public\".\"Animal\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"QuizQuestion_animalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "QuizQuestion_animalId_fkey",
+          "public",
+          "\"public\".\"QuizQuestion\"",
+          "f",
+          "[\"animalId\"]",
+          "\"public\".\"Animal\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
