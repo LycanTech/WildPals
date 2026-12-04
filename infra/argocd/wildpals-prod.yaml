@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wildpals-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/LycanTech/WildPals
+    targetRevision: main
+    path: charts/wildpals-api
+    helm:
+      releaseName: wildpals
+      values: |
+        image:
+          tag: f3ed737827b77b70e959c4c484f101fa805fcbe5
+        externalSecrets:
+          enabled: true
+        ingress:
+          host: api.20-241-151-206.nip.io
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wildpals-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
