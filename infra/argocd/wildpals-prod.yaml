@@ -11,11 +11,8 @@ spec:
     path: charts/wildpals-api
     helm:
       releaseName: wildpals
-      values: |
-        externalSecrets:
-          enabled: true
-        ingress:
-          host: api.20-241-151-206.nip.io
+      valueFiles:
+        - values-prod.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: wildpals-prod

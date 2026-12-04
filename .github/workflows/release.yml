@@ -25,7 +25,7 @@ jobs:
       # Argo CD reads from Git. Bumping the Application manifest's tag would
       # not work — the Application object itself is not Git-synced.
       - run: |
-          sed -i 's/tag: .*/tag: "${{ github.sha }}"/' charts/wildpals-api/values.yaml
+          sed -i 's/tag: .*/tag: "${{ github.sha }}"/' charts/wildpals-api/values-dev.yaml
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git commit -am "ci: deploy ${{ github.sha }}" && git push
