@@ -1,0 +1,18 @@
+replicaCount: 3
+
+image:
+  tag: "4133c2cc07272f22d2a573fb7a4c6747926a42a9"
+
+ingress:
+  host: api.20-241-151-206.nip.io
+
+externalSecrets:
+  enabled: true
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1024Mi

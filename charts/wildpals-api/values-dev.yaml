@@ -1,0 +1,11 @@
+replicaCount: 2
+
+image:
+  tag: "4133c2cc07272f22d2a573fb7a4c6747926a42a9"
+
+ingress:
+  host: dev-api.20-241-151-206.nip.io
+
+externalSecrets:
+  enabled: true
+  remoteKey: database-url-dev
