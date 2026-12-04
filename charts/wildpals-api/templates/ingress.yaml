@@ -5,8 +5,14 @@ metadata:
   name: {{ .Release.Name }}-wildpals-api
   labels:
     app: wildpals-api
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host | quote }}
+      secretName: {{ .Values.ingress.host }}-tls
   rules:
     - host: {{ .Values.ingress.host | quote }}
       http:
