@@ -21,10 +21,13 @@ jobs:
           file: apps/api/Dockerfile
           push: true
           tags: ghcr.io/lycantech/wildpals-api:${{ github.sha }}
-      # GitOps bump: the only thing CI changes in Git is the image tag
+      # GitOps bump: the image tag lives in the chart's values.yaml, which
+      # Argo CD reads from Git. Bumping the Application manifest's tag would
+      # not work — the Application object itself is not Git-synced.
       - run: |
-          sed -i "s/tag: .*/tag: ${{ github.sha }}/" infra/argocd/wildpals-prod.yaml
+          sed -i 's/tag: .*/tag: "${{ github.sha }}"/' charts/wildpals-api/values.yaml
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git commit -am "ci: deploy ${{ github.sha }}" && git push
-  # Argo CD notices the commit and rolls the new image out. Rollback = revert that commit.
+  # Argo CD notices the values.yaml change and rolls the new image out.
+  # Rollback = revert that commit.

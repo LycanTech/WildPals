@@ -12,8 +12,6 @@ spec:
     helm:
       releaseName: wildpals
       values: |
-        image:
-          tag: f3ed737827b77b70e959c4c484f101fa805fcbe5
         externalSecrets:
           enabled: true
         ingress:
