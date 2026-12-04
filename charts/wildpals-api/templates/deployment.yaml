@@ -31,7 +31,7 @@ spec:
                 configMapKeyRef:
                   name: {{ .Release.Name }}-wildpals-api
                   key: node-env
-            {{- if .Values.databaseUrl }}
+            {{- if or .Values.databaseUrl .Values.externalSecrets.enabled }}
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

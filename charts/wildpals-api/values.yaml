@@ -38,3 +38,6 @@ config:
   nodeEnv: production
 
 databaseUrl: ""
+
+externalSecrets:
+  enabled: false
