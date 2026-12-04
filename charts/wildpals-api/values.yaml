@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/lycantech/wildpals-api
-  tag: "4133c2cc07272f22d2a573fb7a4c6747926a42a9"
+  tag: "c4973590be1257f92b16c6b31877416b8300cb81"
   pullPolicy: IfNotPresent
 
 service:
