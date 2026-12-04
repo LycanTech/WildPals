@@ -13,7 +13,7 @@ spec:
       releaseName: wildpals
       values: |
         image:
-          tag: f3ed737827b77b70e959c4c484f101fa805fcbe5
+          tag: bc5d0e11a12f85c3d2a6b1d0464b43fb9d4908ae
         externalSecrets:
           enabled: true
         ingress:
