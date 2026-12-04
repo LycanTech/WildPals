@@ -63,3 +63,5 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+
+// Day 20: CI/CD smoke test — trivial change to prove the pipeline
