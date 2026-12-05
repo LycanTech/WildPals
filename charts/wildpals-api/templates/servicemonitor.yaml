@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}-wildpals-api
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: wildpals-api
+    release: kenjiwildpals-monitoring
+spec:
+  selector:
+    matchLabels:
+      app: wildpals-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

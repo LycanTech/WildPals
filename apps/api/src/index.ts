@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import { z } from 'zod';
 import { ANIMALS, type QuizQuestion } from '@wildpals/shared';
 import { db } from './prisma/db';
+import client from 'prom-client';
 
 function buildQuiz(count: number): QuizQuestion[] {
   const shuffled = [...ANIMALS].sort(() => Math.random() - 0.5);
@@ -21,6 +22,40 @@ function buildQuiz(count: number): QuizQuestion[] {
 async function main() {
   const app = Fastify({ logger: true });
   await app.register(cors);
+  // Metrics: Prometheus client + request instrumentation.
+  const register = new client.Registry();
+  client.collectDefaultMetrics({ register });
+  const httpRequests = new client.Counter({
+    name: 'http_requests_total',
+    help: 'Total HTTP requests',
+    labelNames: ['method', 'route', 'status_code'],
+    registers: [register],
+  });
+  const httpDuration = new client.Histogram({
+    name: 'http_request_duration_seconds',
+    help: 'HTTP request duration in seconds',
+    labelNames: ['method', 'route', 'status_code'],
+    buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
+    registers: [register],
+  });
+  app.addHook('onRequest', async (request, reply) => {
+    (request as any).metricsStart = process.hrtime();
+  });
+  app.addHook('onResponse', async (request, reply) => {
+    const route = (request as any).routeOptions?.url ?? request.url;
+    const labels = { method: request.method, route, status_code: String(reply.statusCode) };
+    httpRequests.inc(labels);
+    const start = (request as any).metricsStart;
+    if (start) {
+      const diff = process.hrtime(start);
+      httpDuration.observe(labels, diff[0] + diff[1] / 1e9);
+    }
+  });
+  app.get('/metrics', async (request, reply) => {
+    reply.header('Content-Type', register.contentType);
+    return register.metrics();
+  });
+
 
   // Liveness: is the process up?
   app.get('/healthz', async () => ({ status: 'ok' }));
