@@ -45,6 +45,6 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
   },
-  "exclude": ["migrations", ".agents", ".claude", ".cursor", ".devin"],
+  "exclude": ["migrations", ".agents", ".claude", ".cursor", ".devin", "**/*.test.ts"],
   "include": ["src"]
 }

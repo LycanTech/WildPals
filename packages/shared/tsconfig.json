@@ -11,5 +11,6 @@
     "forceConsistentCasingInFileNames": true,
     "moduleResolution": "bundler"
   },
+  "exclude": ["**/*.test.ts"],
   "include": ["src"]
 }
