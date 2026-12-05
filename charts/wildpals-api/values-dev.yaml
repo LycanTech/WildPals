@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  tag: "d18393b05a3b18ce4f8abb9833f107a2079971e4"
+  tag: "03a07d7bd268d3d3a9c759090de03188dc9e31b0"
 
 ingress:
   host: dev-api.20-241-151-206.nip.io
