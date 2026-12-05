@@ -1,3 +1,4 @@
+import './tracing';
 import Fastify from 'fastify';
 import { randomUUID } from 'node:crypto';
 import cors from '@fastify/cors';
