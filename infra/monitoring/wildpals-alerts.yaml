@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: wildpals-api-alerts
+  namespace: monitoring
+  labels:
+    release: kenjiwildpals-monitoring
+spec:
+  groups:
+    - name: wildpals-api
+      rules:
+        - alert: WildPalsHigh5xxRate
+          expr: |
+            sum(rate(http_requests_total{job="wildpals-wildpals-api",status_code=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total{job="wildpals-wildpals-api"}[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Wild Pals API 5xx rate above 5%"
+            description: "The 5xx rate for the Wild Pals API has been above 5% for 5 minutes."
