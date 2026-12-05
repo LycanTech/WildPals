@@ -1,4 +1,5 @@
 import Fastify from 'fastify';
+import { randomUUID } from 'node:crypto';
 import cors from '@fastify/cors';
 import { z } from 'zod';
 import { ANIMALS, type QuizQuestion } from '@wildpals/shared';
@@ -20,8 +21,13 @@ function buildQuiz(count: number): QuizQuestion[] {
 }
 
 async function main() {
-  const app = Fastify({ logger: true });
+  const app = Fastify({ logger: true, genReqId: () => randomUUID() });
   await app.register(cors);
+
+  // Request ID: one UUID per request, returned so logs and traces line up.
+  app.addHook('onRequest', async (request, reply) => {
+    reply.header('x-request-id', request.id);
+  });
   // Metrics: Prometheus client + request instrumentation.
   const register = new client.Registry();
   client.collectDefaultMetrics({ register });
