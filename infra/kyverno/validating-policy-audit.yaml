@@ -1,0 +1,23 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: wildpals-security-audit
+spec:
+  validationActions: [Audit]
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["pods"]
+  matchConditions:
+  - name: wildpals-namespaces-only
+    expression: object.metadata.namespace == 'wildpals-prod' || object.metadata.namespace == 'wildpals-dev'
+  validations:
+  - expression: object.spec.?securityContext.?runAsNonRoot.orValue(false) == true || object.spec.containers.all(c, c.?securityContext.?runAsNonRoot.orValue(false) == true)
+    message: "Containers must run as non-root."
+  - expression: object.spec.containers.all(c, has(c.resources) && has(c.resources.limits) && has(c.resources.limits.memory) && has(c.resources.limits.cpu))
+    message: "Containers must set CPU and memory limits."
