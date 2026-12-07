@@ -1,6 +1,7 @@
 # Restore runbook — Wild Pals
 
 Last verified: 2026-12-06 (Day 26). Backup = Velero (manifests) + pg_dump (data).
+Promotion to signed prod image verified 2026-12-06 19:19 EST.
 
 ## What backs up what
 - Velero schedule `wildpals-daily` (02:00 UTC, keeps backups 7 days) backs up prod's
@@ -27,8 +28,9 @@ Last verified: 2026-12-06 (Day 26). Backup = Velero (manifests) + pg_dump (data)
   location stays Unavailable. `velero backup-location set` in v1.19 takes no
   --provider/--bucket/--config — patch the BSL with kubectl instead.
 - Kyverno's signed-images policy blocks restoring the API unless prod runs a
-  signed image. Prod was on unsigned 4133c2c on Dec 6 — a real restore fails
-  the same way until prod is promoted to a signed image. Promote via a PR
-  bumping the image tag in charts/wildpals-api/values-prod.yaml.
+  signed image. (Dec 6: prod was on unsigned 4133c2c and a test restore was
+  blocked; fixed the same day by promoting to signed 9bfbab5 via PR.)
+  Standing rule: only promote images whose Cosign signature verifies
+  against the release workflow — never promote an unsigned image to prod.
 - `velero backup-location get` must show Available before any backup.
 - Prisma sign/migrate must run from apps/api (the config lives there).
