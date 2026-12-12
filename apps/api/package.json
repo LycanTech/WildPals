@@ -20,7 +20,7 @@
     "@prisma/cli-engine": "^0.10.4",
     "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "^26.6.11",
-    "prisma": "^8.0.0-rc.38",
+    "prisma": "^8.0.0-rc.42",
     "testcontainers": "^12.2.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
